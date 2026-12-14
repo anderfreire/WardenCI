@@ -1,0 +1,41 @@
+name: WardenCI Security & LOPDP Gate
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  wardenci:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run WardenCI scan
+        id: wardenci
+        run: |
+          python3 wardenci.py --target . --config wardenci.yml --out-dir artifacts
+
+      - name: Upload Security & LOPDP Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wardenci-reports
+          path: artifacts/report.*
+
+      - name: Upload SARIF to GitHub Security
+        if: always() && hashFiles('artifacts/report.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: artifacts/report.sarif

@@ -1,0 +1,23 @@
+# WardenCI Policy Configuration
+fail_on: HIGH
+
+exclude:
+  - .git
+  - .github
+  - venv
+  - .venv
+  - node_modules
+  - __pycache__
+  - tests
+  - examples
+
+modules:
+  sca: true
+  dlp: true
+  sast: true
+  docker: true
+
+outputs:
+  - report.md
+  - report.json
+  - report.sarif

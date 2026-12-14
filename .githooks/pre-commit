@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+echo "[WardenCI] Running pre-commit DLP/SAST check on staged files..."
+
+STAGED_FILES=$(git diff --cached --name-only --diff-filter=ACM)
+if [ -z "$STAGED_FILES" ]; then
+  exit 0
+fi
+
+TMP_DIR=$(mktemp -d)
+trap 'rm -rf "$TMP_DIR"' EXIT
+
+for file in $STAGED_FILES; do
+  if [ -f "$file" ]; then
+    mkdir -p "$TMP_DIR/$(dirname "$file")"
+    cp "$file" "$TMP_DIR/$file"
+  fi
+done
+
+python3 wardenci.py --target "$TMP_DIR" --config wardenci.yml --out-dir "$TMP_DIR/out" --offline
